@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>知識分享練習｜國中小教師增能</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Sans TC', '微軟正黑體', sans-serif;
+    background: #f0f4f8;
+    color: #2d3748;
+    line-height: 1.7;
+  }
+
+  header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 40px 20px;
+    text-align: center;
+  }
+
+  header h1 { font-size: 1.8em; margin-bottom: 8px; }
+  header p { font-size: 1em; opacity: 0.9; }
+
+  .progress-bar-wrap {
+    background: rgba(255,255,255,0.3);
+    border-radius: 20px;
+    height: 8px;
+    margin: 20px auto 0;
+    max-width: 400px;
+  }
+  .progress-bar {
+    background: #fff;
+    height: 8px;
+    border-radius: 20px;
+    width: 0%;
+    transition: width 0.5s ease;
+  }
+  .progress-label {
+    margin-top: 8px;
+    font-size: 0.85em;
+    opacity: 0.85;
+  }
+
+  main {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 30px 20px 60px;
+  }
+
+  /* 情境卡 */
+  .scenario-card {
+    background: white;
+    border-radius: 16px;
+    padding: 28px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    display: none;
+  }
+  .scenario-card.active { display: block; }
+
+  .scenario-tag {
+    display: inline-block;
+    background: #ebf4ff;
+    color: #3182ce;
+    font-size: 0.78em;
+    font-weight: bold;
+    padding: 3px 12px;
+    border-radius: 20px;
+    margin-bottom: 14px;
+    letter-spacing: 0.05em;
+  }
+
+  .scenario-card h2 {
+    font-size: 1.15em;
+    color: #2d3748;
+    margin-bottom: 12px;
+  }
+
+  .scenario-desc {
+    background: #f7fafc;
+    border-left: 4px solid #667eea;
+    padding: 12px 16px;
+    border-radius: 0 8px 8px 0;
+    font-size: 0.95em;
+    color: #4a5568;
+    margin-bottom: 20px;
+  }
+
+  /* 問題 */
+  .question-block { margin-bottom: 22px; }
+  .question-block p {
+    font-weight: bold;
+    margin-bottom: 10px;
+    color: #2d3748;
+  }
+
+  .options { display: flex; flex-direction: column; gap: 10px; }
+
+  .option-btn {
+    background: #f7fafc;
+    border: 2px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 12px 16px;
+    text-align: left;
+    cursor: pointer;
+    font-size: 0.95em;
+    color: #4a5568;
+    transition: all 0.2s;
+  }
+  .option-btn:hover:not(:disabled) {
+    border-color: #667eea;
+    background: #ebf4ff;
+    color: #2b6cb0;
+  }
+  .option-btn.correct {
+    border-color: #48bb78;
+    background: #f0fff4;
+    color: #276749;
+    font-weight: bold;
+  }
+  .option-btn.wrong {
+    border-color: #fc8181;
+    background: #fff5f5;
+    color: #c53030;
+  }
+  .option-btn:disabled { cursor: default; }
+
+  /* 回饋 */
+  .feedback {
+    display: none;
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-top: 12px;
+    font-size: 0.93em;
+  }
+  .feedback.show { display: block; }
+  .feedback.correct-fb {
+    background: #f0fff4;
+    border: 1px solid #9ae6b4;
+    color: #276749;
+  }
+  .feedback.wrong-fb {
+    background: #fff5f5;
+    border: 1px solid #feb2b2;
+    color: #c53030;
+  }
+  .feedback .tip {
+    margin-top: 8px;
+    color: #4a5568;
+    font-style: italic;
+  }
+
+  /* 反思文字框 */
+  .reflect-box {
+    width: 100%;
+    border: 2px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 12px;
+    font-size: 0.93em;
+    font-family: inherit;
+    resize: vertical;
+    min-height: 90px;
+    color: #2d3748;
+    transition: border 0.2s;
+  }
+  .reflect-box:focus {
+    outline: none;
+    border-color: #667eea;
+  }
+  .reflect-hint {
+    font-size: 0.82em;
+    color: #a0aec0;
+    margin-bottom: 6px;
+  }
+
+  /* 按鈕 */
+  .btn-next {
+    display: none;
+    margin-top: 20px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 28px;
+    font-size: 1em;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+  .btn-next:hover { opacity: 0.88; }
+  .btn-next.show { display: inline-block; }
+
+  /* 完成畫面 */
+  #finish-screen {
+    display: none;
+    background: white;
+    border-radius: 16px;
+    padding: 40px 28px;
+    text-align: center;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+  }
+  #finish-screen.show { display: block; }
+
+  .trophy { font-size: 3em; margin-bottom: 16px; }
+  #finish-screen h2 { font-size: 1.4em; margin-bottom: 10px; color: #2d3748; }
+  #finish-screen p { color: #718096; margin-bottom: 6px; }
+
+  .score-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    font-size: 1.6em;
+    font-weight: bold;
+    padding: 10px 30px;
+    border-radius: 50px;
+    margin: 16px 0;
+  }
+
+  .summary-tips {
+    background: #f7fafc;
+    border-radius: 12px;
+    padding: 20px;
+    text-align: left;
+    margin-top: 20px;
+  }
+  .summary-tips h3 { font-size: 1em; color: #2d3748; margin-bottom: 12px; }
+  .summary-tips li {
+    font-size: 0.9em;
+    color: #4a5568;
+    margin-bottom: 8px;
+    margin-left: 18px;
+  }
+
+  .btn-restart {
+    margin-top: 24px;
+    background: #edf2f7;
+    color: #4a5568;
+    border: none;
+    border-radius: 10px;
+    padding: 11px 26px;
+    font-size: 0.95em;
+    cursor: pointer;
+  }
+  .btn-restart:hover { background: #e2e8f0; }
+
+  @media (max-width: 480px) {
+    header h1 { font-size: 1.4em; }
+    .scenario-card { padding: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>知識分享練習</h1>
+  <p>國中小老師如何把好東西傳出去？</p>
+  <div class="progress-bar-wrap">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+  <div class="progress-label" id="progressLabel">情境 1 / 4</div>
+</header>
+
+<main>
+
+  <!-- ===== 情境 1 ===== -->
+  <div class="scenario-card active" id="card-1">
+    <span class="scenario-tag">情境 1｜選擇分享對象</span>
+    <h2>你剛發現一個超好用的 AI 備課工具，想推廣給同事。你會怎麼做？</h2>
+    <div class="scenario-desc">
+      學校有 30 位老師，其中約 10 位對科技很感興趣，其他人比較習慣傳統備課方式。
+    </div>
+
+    <div class="question-block">
+      <p>Q：最有效的第一步是？</p>
+      <div class="options" id="q1-options">
+        <button class="option-btn" onclick="answer(1,'a')">A. 在全校教師會議上介紹，讓所有人一起了解</button>
+        <button class="option-btn" onclick="answer(1,'b')">B. 先找對科技有興趣的 2–3 位老師試用，收集回饋</button>
+        <button class="option-btn" onclick="answer(1,'c')">C. 寄 Email 給所有老師附上使用說明</button>
+        <button class="option-btn" onclick="answer(1,'d')">D. 等學校安排正式研習再推廣</button>
+      </div>
+      <div class="feedback" id="q1-fb"></div>
+    </div>
+
+    <div class="question-block">
+      <p>反思：你的學校裡，誰最可能是你的第一批「試用夥伴」？</p>
+      <div class="reflect-hint">自由填寫，不計分，幫助你把練習和真實情況連結</div>
+      <textarea class="reflect-box" placeholder="例如：隔壁班的王老師很愛嘗試新工具，可以先找她..."></textarea>
+    </div>
+
+    <button class="btn-next" id="next-1" onclick="nextCard(2)">下一個情境 →</button>
+  </div>
+
+  <!-- ===== 情境 2 ===== -->
+  <div class="scenario-card" id="card-2">
+    <span class="scenario-tag">情境 2｜選擇分享格式</span>
+    <h2>你想把自己整理的「學習單設計原則」傳給組內老師。</h2>
+    <div class="scenario-desc">
+      你有 10 分鐘的備課組會議時間，老師們都很忙，平常也不太看長文件。
+    </div>
+
+    <div class="question-block">
+      <p>Q：哪種分享方式最容易讓同事吸收並實際使用？</p>
+      <div class="options" id="q2-options">
+        <button class="option-btn" onclick="answer(2,'a')">A. 發一份 20 頁的 Word 文件，附有詳細說明</button>
+        <button class="option-btn" onclick="answer(2,'b')">B. 用 3 張投影片搭配 1 個實際案例，10 分鐘說完</button>
+        <button class="option-btn" onclick="answer(2,'c')">C. 直接把原始的學習單檔案 email 過去</button>
+        <button class="option-btn" onclick="answer(2,'d')">D. 在黑板上手寫重點，會議上口頭講解</button>
+      </div>
+      <div class="feedback" id="q2-fb"></div>
+    </div>
+
+    <div class="question-block">
+      <p>反思：你上次分享給同事的東西，他們有真的用起來嗎？哪裡卡住了？</p>
+      <div class="reflect-hint">自由填寫</div>
+      <textarea class="reflect-box" placeholder="例如：上次給了 Google 雲端連結，但很多人說找不到..."></textarea>
+    </div>
+
+    <button class="btn-next" id="next-2" onclick="nextCard(3)">下一個情境 →</button>
+  </div>
+
+  <!-- ===== 情境 3 ===== -->
+  <div class="scenario-card" id="card-3">
+    <span class="scenario-tag">情境 3｜處理阻力</span>
+    <h2>你分享了一個新的評量方式，但有同事說：「我們本來的方法就很好了，幹嘛改？」</h2>
+    <div class="scenario-desc">
+      這位同事教學資歷比你深，在組內很有影響力。
+    </div>
+
+    <div class="question-block">
+      <p>Q：最好的回應策略是？</p>
+      <div class="options" id="q3-options">
+        <button class="option-btn" onclick="answer(3,'a')">A. 立刻解釋新方法哪裡比舊方法好，說服對方</button>
+        <button class="option-btn" onclick="answer(3,'b')">B. 認同舊方法的優點，再說明新方法能補足的地方，邀請一起試一個班</button>
+        <button class="option-btn" onclick="answer(3,'c')">C. 不再提了，反正沒人要聽</button>
+        <button class="option-btn" onclick="answer(3,'d')">D. 直接跳過他，去找其他人推廣</button>
+      </div>
+      <div class="feedback" id="q3-fb"></div>
+    </div>
+
+    <div class="question-block">
+      <p>反思：你遇過類似的阻力嗎？你當時怎麼處理的？</p>
+      <div class="reflect-hint">自由填寫</div>
+      <textarea class="reflect-box" placeholder="例如：上次推新的批改方式，組長覺得太麻煩，後來我改成只試一個單元..."></textarea>
+    </div>
+
+    <button class="btn-next" id="next-3" onclick="nextCard(4)">下一個情境 →</button>
+  </div>
+
+  <!-- ===== 情境 4 ===== -->
+  <div class="scenario-card" id="card-4">
+    <span class="scenario-tag">情境 4｜讓分享持續發生</span>
+    <h2>你想讓學年組的知識分享不只是偶爾為之，而是定期發生的文化。</h2>
+    <div class="scenario-desc">
+      學年有 5 位老師，大家都同意分享是好事，但平常很忙，常常「說要做但沒做」。
+    </div>
+
+    <div class="question-block">
+      <p>Q：哪個做法最能讓分享真正持續下去？</p>
+      <div class="options" id="q4-options">
+        <button class="option-btn" onclick="answer(4,'a')">A. 每週固定 15 分鐘的「分享時間」，排進備課組會議行程</button>
+        <button class="option-btn" onclick="answer(4,'b')">B. 設立一個獎勵機制，分享最多的人可以得獎</button>
+        <button class="option-btn" onclick="answer(4,'c')">C. 建立一個 LINE 群，有好東西就隨時丟進去</button>
+        <button class="option-btn" onclick="answer(4,'d')">D. 每學期辦一次大型分享日，集中一次分享</button>
+      </div>
+      <div class="feedback" id="q4-fb"></div>
+    </div>
+
+    <div class="question-block">
+      <p>反思：你最想在下學期建立什麼樣的分享習慣？</p>
+      <div class="reflect-hint">自由填寫，把今天的練習轉成行動計畫</div>
+      <textarea class="reflect-box" placeholder="例如：我想在每月第一週的備課組會議加 10 分鐘，輪流分享一個新工具..."></textarea>
+    </div>
+
+    <button class="btn-next" id="next-4" onclick="showFinish()">看結果 →</button>
+  </div>
+
+  <!-- ===== 完成畫面 ===== -->
+  <div id="finish-screen">
+    <div class="trophy">🏆</div>
+    <h2>練習完成！</h2>
+    <p>你的答題成績</p>
+    <div class="score-badge" id="scoreDisplay">0 / 4</div>
+    <p id="scoreComment" style="color:#4a5568; margin-top:8px;"></p>
+
+    <div class="summary-tips">
+      <h3>知識分享的 4 個關鍵原則</h3>
+      <ul>
+        <li><strong>從小圈子開始</strong>：先找對的人試用，成功案例才是最好的說服力</li>
+        <li><strong>降低吸收門檻</strong>：少即是多，3 張投影片勝過 20 頁文件</li>
+        <li><strong>先認同再補充</strong>：遇到阻力時，先肯定現況再提新可能</li>
+        <li><strong>把分享排進行程</strong>：有固定時間的事才會真的發生</li>
+      </ul>
+    </div>
+
+    <button class="btn-restart" onclick="restart()">重新練習</button>
+  </div>
+
+</main>
+
+<script>
+  const answers = { 1: 'b', 2: 'b', 3: 'b', 4: 'a' };
+  const feedbacks = {
+    1: {
+      b: { type: 'correct', main: '✅ 正確！先找少數「早期採用者」試用，收集真實回饋，再用他們的經驗說服更多人。', tip: '推廣小訣竅：請試用的老師在下次會議分享一句心得，比你自己講更有說服力。' },
+      a: { type: 'wrong', main: '❌ 全體會議容易流於走過場，沒有試用過的人很難真正理解工具的價值。', tip: '建議先讓小圈子試用後，再帶著真實案例上全校場合分享。' },
+      c: { type: 'wrong', main: '❌ 說明文件很難驅動行動，多數人看完就關掉了。', tip: '比 Email 更有效的是：親自帶著操作，讓人直接感受到「原來這樣就可以」。' },
+      d: { type: 'wrong', main: '❌ 等學校安排可能要等很久，而且形式上的研習不一定能傳達工具真正的價值。', tip: '非正式的同儕分享往往比正式研習更能讓老師願意嘗試。' }
+    },
+    2: {
+      b: { type: 'correct', main: '✅ 正確！簡短＋具體案例是忙碌老師最容易吸收的格式。10 分鐘說完，留時間讓人提問。', tip: '黃金公式：1 個痛點 → 1 個原則 → 1 個實際範例 → 1 個他們可以馬上試的動作。' },
+      a: { type: 'wrong', main: '❌ 長文件適合備查，不適合傳遞新觀念。忙碌的老師很難消化 20 頁。', tip: '可以把 20 頁文件當作「延伸資料」，但現場只說最核心的 3 件事。' },
+      c: { type: 'wrong', main: '❌ 直接傳檔案沒有說明「為什麼這樣設計」，同事很難複製你的思路。', tip: '搭配 5 分鐘的口頭說明，會讓人更願意打開來看。' },
+      d: { type: 'wrong', main: '❌ 手寫黑板在現代學校留存性差，同事離開會議後很快就忘了。', tip: '數位格式（投影片、照片、短影片）讓資訊可以在會議後繼續流通。' }
+    },
+    3: {
+      b: { type: 'correct', main: '✅ 正確！先肯定現有做法的價值，再提新方法能補足的空間，邀請小規模試驗，這是化阻力為助力的最佳策略。', tip: '魔法開場白：「你說得對，本來的方法在 XX 上確實很好，我在想有沒有辦法讓 YY 部分更省力...」' },
+      a: { type: 'wrong', main: '❌ 直接比較新舊方法容易讓人產生防衛感，特別是資深同事。', tip: '不是要「說服」對方，而是邀請對方「一起試試看」。' },
+      c: { type: 'wrong', main: '❌ 放棄太可惜！阻力通常不是反對，而是不確定和擔心麻煩。', tip: '先讓對方看到小成果，疑慮自然會降低。' },
+      d: { type: 'wrong', main: '❌ 跳過有影響力的人，之後推廣會更困難，因為他可能會成為阻礙。', tip: '先把這位資深老師變成中立甚至支持，後續推廣會事半功倍。' }
+    },
+    4: {
+      a: { type: 'correct', main: '✅ 正確！固定時間是最強的持續機制。15 分鐘夠短不會造成負擔，但頻率夠高能建立習慣。', tip: '進階版：輪流主持，每次一個人分享，其他人提問，這樣每個人都有責任感。' },
+      b: { type: 'wrong', main: '❌ 獎勵容易讓分享變成「為了得獎而做」，結束後動力就消失了。', tip: '比獎勵更強的驅動力是：分享後同事真的用了，並且說「謝謝你，這個很好用」。' },
+      c: { type: 'wrong', main: '❌ LINE 群的訊息很快被洗掉，而且沒有固定時間，容易變成「大家都有看但都沒有動」。', tip: 'LINE 群適合補充資料，但不能取代固定的面對面或視訊討論時間。' },
+      d: { type: 'wrong', main: '❌ 每學期一次頻率太低，很難形成習慣，也容易因為準備壓力大而不了了之。', tip: '小而固定勝過大而稀少。一學期 12 次 15 分鐘，遠勝過 1 次 3 小時。' }
+    }
+  };
+
+  let score = 0;
+  let answered = { 1: false, 2: false, 3: false, 4: false };
+
+  function answer(q, choice) {
+    if (answered[q]) return;
+    answered[q] = true;
+
+    const buttons = document.querySelectorAll(`#q${q}-options .option-btn`);
+    buttons.forEach(btn => btn.disabled = true);
+
+    const correct = answers[q];
+    const fb = feedbacks[q][choice];
+
+    buttons.forEach(btn => {
+      const letter = btn.textContent.trim()[0].toLowerCase();
+      if (letter === correct) btn.classList.add('correct');
+      else if (letter === choice) btn.classList.add('wrong');
+    });
+
+    const fbEl = document.getElementById(`q${q}-fb`);
+    fbEl.innerHTML = `<strong>${fb.main}</strong><div class="tip">💡 ${fb.tip}</div>`;
+    fbEl.className = `feedback show ${fb.type === 'correct' ? 'correct-fb' : 'wrong-fb'}`;
+
+    if (fb.type === 'correct') score++;
+
+    document.getElementById(`next-${q}`).classList.add('show');
+  }
+
+  function nextCard(n) {
+    document.getElementById(`card-${n-1}`).classList.remove('active');
+    document.getElementById(`card-${n}`).classList.add('active');
+    updateProgress(n);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function updateProgress(n) {
+    const pct = ((n - 1) / 4) * 100;
+    document.getElementById('progressBar').style.width = pct + '%';
+    document.getElementById('progressLabel').textContent = `情境 ${n} / 4`;
+  }
+
+  function showFinish() {
+    document.getElementById('card-4').classList.remove('active');
+    document.getElementById('progressBar').style.width = '100%';
+    document.getElementById('progressLabel').textContent = '完成！';
+
+    const fs = document.getElementById('finish-screen');
+    fs.classList.add('show');
+
+    document.getElementById('scoreDisplay').textContent = `${score} / 4`;
+
+    const comments = [
+      '繼續練習，知識分享是可以學習的技能！',
+      '有進步空間！再想想每個情境的關鍵考量。',
+      '不錯！你對知識分享有基本的感覺了。',
+      '很好！你已經掌握核心原則了。',
+      '滿分！你是天生的知識推廣者！'
+    ];
+    document.getElementById('scoreComment').textContent = comments[score];
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function restart() {
+    score = 0;
+    answered = { 1: false, 2: false, 3: false, 4: false };
+
+    for (let q = 1; q <= 4; q++) {
+      const buttons = document.querySelectorAll(`#q${q}-options .option-btn`);
+      buttons.forEach(btn => {
+        btn.disabled = false;
+        btn.className = 'option-btn';
+      });
+      const fbEl = document.getElementById(`q${q}-fb`);
+      fbEl.className = 'feedback';
+      fbEl.innerHTML = '';
+      document.getElementById(`next-${q}`).classList.remove('show');
+      document.querySelectorAll('.reflect-box').forEach(b => b.value = '');
+    }
+
+    document.getElementById('finish-screen').classList.remove('show');
+    document.getElementById('card-1').classList.add('active');
+    updateProgress(1);
+    document.getElementById('progressBar').style.width = '0%';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+</script>
+</body>
+</html>
